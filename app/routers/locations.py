@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 from ..database import get_db
@@ -7,7 +7,7 @@ from ..crud import read_package, create_package_location, list_location_history
 
 router = APIRouter(prefix="/packages", tags=["Location"])
 
-@router.post("/{package_id}/location", response_model=PackageLocationResponse)
+@router.post("/{package_id}/location", response_model=PackageLocationResponse, status_code=status.HTTP_201_CREATED)
 async def add_package_location(package_id: int, location: PackageLocationCreate, db: Session = Depends(get_db)):
     """
     Add a location to a package.
@@ -17,7 +17,7 @@ async def add_package_location(package_id: int, location: PackageLocationCreate,
         raise HTTPException(status_code=404, detail="Package not found")
     return create_package_location(db, package_id, location)
 
-@router.get("/{package_id}/location_history", response_model=List[PackageLocationResponse])
+@router.get("/{package_id}/location_history", response_model=List[PackageLocationResponse], status_code=status.HTTP_200_OK)
 async def list_package_location_history(package_id: int, db: Session = Depends(get_db)):
     """
     List the location history of a package.

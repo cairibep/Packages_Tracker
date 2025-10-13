@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, status
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..crud import list_packages, create_package as crud_create_package, read_package as crud_read_package, update_package as crud_update_package, delete_package as crud_delete_package
@@ -7,21 +7,21 @@ from typing import List
 
 router = APIRouter(prefix="/packages", tags=["Packages"])
 
-@router.get("/", response_model=List[PackageResponse])
+@router.get("/", response_model=List[PackageResponse], status_code=status.HTTP_200_OK)
 async def list_all_packages(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     """
     List all packages with pagination.
     """
     return list_packages(db, skip, limit)
 
-@router.post("/", response_model=PackageResponse)
+@router.post("/", response_model=PackageResponse, status_code=status.HTTP_201_CREATED)
 async def create_package(package: PackageCreate, db: Session = Depends(get_db)):
     """
     Create a new package.
     """
     return crud_create_package(db, package)
 
-@router.get("/{package_id}", response_model=PackageResponse)
+@router.get("/{package_id}", response_model=PackageResponse, status_code=status.HTTP_200_OK)
 async def read_package(package_id: int, db: Session = Depends(get_db)):
     """
     Return package details by ID.
@@ -31,7 +31,7 @@ async def read_package(package_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Package not found")
     return package
 
-@router.put("/{package_id}", response_model=PackageResponse)
+@router.put("/{package_id}", response_model=PackageResponse, status_code=status.HTTP_200_OK)
 async def update_package(package_id: int, package: PackageUpdate, db: Session = Depends(get_db)):
     """
     Update an existing package by ID.
@@ -41,7 +41,7 @@ async def update_package(package_id: int, package: PackageUpdate, db: Session = 
         raise HTTPException(status_code=404, detail="Package not found")
     return updated_package
 
-@router.delete("/{package_id}")
+@router.delete("/{package_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_package(package_id: int, db: Session = Depends(get_db)):
     """
     Delete a package by ID.

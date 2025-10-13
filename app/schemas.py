@@ -21,6 +21,7 @@ class PackageResponse(PackageBase):
     
     class Config:
         from_attributes = True
+        orm_mode = True
 
 class LocationBase(BaseModel):
     location: str
@@ -35,3 +36,4 @@ class PackageLocationResponse(LocationBase):
     
     class Config:
         from_attributes = True
+        orm_mode = True
